@@ -111,7 +111,7 @@ const Control: React.FC<ConnectionControlProps> = ({ widgetId, isNotInWorkspace,
             z: 0
         };
         // init jog speed options, add saved speed when it doesn't exists in default options
-        const jogSpeedOptions = DEFAULT_SPEED_OPTIONS;
+        const jogSpeedOptions = [...DEFAULT_SPEED_OPTIONS];
         const optionFound = jogSpeedOptions.find(option => option.value === jogSpeed);
         if (!optionFound) {
             jogSpeedOptions.push({ label: jogSpeed, value: jogSpeed });
@@ -173,16 +173,16 @@ const Control: React.FC<ConnectionControlProps> = ({ widgetId, isNotInWorkspace,
     const actions = {
         onChangeJogSpeed: (option) => {
             const jogSpeed = Math.min(6000, Number(option.value) || 0);
-            setState({ ...state, jogSpeed });
+            setState(prev => ({ ...prev, jogSpeed }));
         },
         onCreateJogSpeedOption: (option) => {
             const jogSpeed = Math.min(6000, Number(option.value) || 0);
             const newOption = { label: jogSpeed, value: jogSpeed };
-            setState({
-                ...state,
+            setState(prev => ({
+                ...prev,
                 jogSpeed,
-                jogSpeedOptions: [...state.jogSpeedOptions, newOption]
-            });
+                jogSpeedOptions: [...prev.jogSpeedOptions, newOption]
+            }));
         },
         getJogSpeed: () => {
             const { jogSpeed } = state;
@@ -222,10 +222,10 @@ const Control: React.FC<ConnectionControlProps> = ({ widgetId, isNotInWorkspace,
             }
         },
         selectAngle: (angle = '') => {
-            setState({ ...state, selectedAngle: angle });
+            setState(prev => ({ ...prev, selectedAngle: angle }));
         },
         changeCustomAngle: (_customAngle) => {
-            setState({ ...state, customAngle: _customAngle });
+            setState(prev => ({ ...prev, customAngle: _customAngle }));
         },
 
         move: (params = {}, useGcode) => {
@@ -261,60 +261,59 @@ const Control: React.FC<ConnectionControlProps> = ({ widgetId, isNotInWorkspace,
             serverRef.current.setWorkOrigin(xPosition, yPosition, zPosition, bPosition);
         },
         toggleKeypadJogging: () => {
-            setState(stateBefore => ({
-                ...state,
-                keypadJogging: !stateBefore.keypadJogging
+            setState(prev => ({
+                ...prev,
+                keypadJogging: !prev.keypadJogging
             }));
         },
         selectDistance: (distance = '') => {
-            setState({ ...state, selectedDistance: distance });
+            setState(prev => ({ ...prev, selectedDistance: distance }));
         },
         changeCustomDistance: (_customDistance) => {
             _customDistance = normalizeToRange(_customDistance, DISTANCE_MIN, DISTANCE_MAX);
-            setState({ ...state, customDistance: _customDistance });
+            setState(prev => ({ ...prev, customDistance: _customDistance }));
         },
         increaseCustomDistance: () => {
-            const { units } = state;
-            let distance = Math.min(Number(state.customDistance) + DISTANCE_STEP, DISTANCE_MAX);
-            if (units === IMPERIAL_UNITS) {
-                distance = distance.toFixed(4) * 1;
-            }
-            if (units === METRIC_UNITS) {
-                distance = distance.toFixed(3) * 1;
-            }
-            setState({ ...state, customDistance: distance });
+            setState(prev => {
+                let distance: any = Math.min(Number(prev.customDistance) + DISTANCE_STEP, DISTANCE_MAX);
+                if (prev.units === IMPERIAL_UNITS) {
+                    distance = distance.toFixed(4) * 1;
+                }
+                if (prev.units === METRIC_UNITS) {
+                    distance = distance.toFixed(3) * 1;
+                }
+                return { ...prev, customDistance: distance };
+            });
         },
         increaseCustomAngle: () => {
-            const angle = state.customAngle + 1;
-            setState({ ...state, customAngle: angle });
+            setState(prev => ({ ...prev, customAngle: prev.customAngle + 1 }));
         },
         decreaseCustomAngle: () => {
-            const angle = state.customAngle - 1;
-            setState({ ...state, customAngle: angle });
+            setState(prev => ({ ...prev, customAngle: prev.customAngle - 1 }));
         },
 
         decreaseCustomDistance: () => {
-            const { units } = state;
-            let distance = Math.max(Number(state.customDistance) - DISTANCE_STEP, DISTANCE_MIN);
-            if (units === IMPERIAL_UNITS) {
-                distance = distance.toFixed(4) * 1;
-            }
-            if (units === METRIC_UNITS) {
-                distance = distance.toFixed(3) * 1;
-            }
-            setState({ ...state, customDistance: distance });
+            setState(prev => {
+                let distance: any = Math.max(Number(prev.customDistance) - DISTANCE_STEP, DISTANCE_MIN);
+                if (prev.units === IMPERIAL_UNITS) {
+                    distance = distance.toFixed(4) * 1;
+                }
+                if (prev.units === METRIC_UNITS) {
+                    distance = distance.toFixed(3) * 1;
+                }
+                return { ...prev, customDistance: distance };
+            });
         },
     };
 
     const controllerEvents = {
         'connection:close': () => {
             const initialState = getInitialState();
-            const newState = {
-                ...state,
+            setState(prev => ({
+                ...prev,
                 ...initialState,
-                bbox: prevState.bbox
-            };
-            setState(newState);
+                bbox: prevState?.bbox ?? prev.bbox
+            }));
         }
     };
 
@@ -346,42 +345,40 @@ const Control: React.FC<ConnectionControlProps> = ({ widgetId, isNotInWorkspace,
 
 
     useEffect(() => {
-        const { keypadJogging, selectedAxis } = state;
-
         // Disable keypad jogging and shuttle wheel when the workflow is not in the idle state.
         // This prevents accidental movement while sending G-code commands.
-        setState({
-            ...state,
-            keypadJogging: (workflowStatus === WorkflowStatus.Idle) ? keypadJogging : false,
-            selectedAxis: (workflowStatus === WorkflowStatus.Idle) ? selectedAxis : '',
+        setState(prev => ({
+            ...prev,
+            keypadJogging: (workflowStatus === WorkflowStatus.Idle) ? prev.keypadJogging : false,
+            selectedAxis: (workflowStatus === WorkflowStatus.Idle) ? prev.selectedAxis : '',
             canClick: canClick,
-        });
+        }));
     }, [isConnected, workflowStatus, isMoving, canClick]);
 
     useEffect(() => {
-        setState({
-            ...state,
+        setState(prev => ({
+            ...prev,
             workPosition: {
-                ...state.workPosition,
+                ...prev.workPosition,
                 ...workPosition
             }
-        });
+        }));
     }, [workPosition]);
 
     useEffect(() => {
-        setState({
-            ...state,
+        setState(prev => ({
+            ...prev,
             originOffset: {
-                ...state.originOffset,
+                ...prev.originOffset,
                 ...originOffset
             }
-        });
+        }));
     }, [originOffset]);
 
     useEffect(() => {
         if (isNil(boundingBox)) {
-            setState({
-                ...state,
+            setState(prev => ({
+                ...prev,
                 bbox: {
                     min: {
                         x: 0,
@@ -394,12 +391,12 @@ const Control: React.FC<ConnectionControlProps> = ({ widgetId, isNotInWorkspace,
                         z: 0
                     }
                 }
-            });
+            }));
         } else {
-            setState({
-                ...state,
+            setState(prev => ({
+                ...prev,
                 bbox: boundingBox
-            });
+            }));
         }
     }, [boundingBox]);
 

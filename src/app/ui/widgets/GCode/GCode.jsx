@@ -102,43 +102,34 @@ function GCode({ widgetActions }) {
 
     const [state, setState] = useState(() => getInitialState());
 
-    const controllerEvents = {
-        'connection:close': () => {
+    useEffect(() => {
+        widgetActions.setTitle(i18n._('key-Workspace/GcodeInspect-Inspect G-code'));
+
+        const handleConnectionClose = () => {
             const initialState = getInitialState();
-            setState({ ...state, ...initialState });
-        },
-        'workflow:state': (options) => {
+            setState(prev => ({ ...prev, ...initialState }));
+        };
+
+        const handleWorkflowState = (options) => {
             const { workflowState, dataSource } = options;
             if (dataSource !== PROTOCOL_TEXT) {
                 return;
             }
-            if (state.workflowState !== workflowState) {
-                setState({ ...state, workflowState });
-            }
-        }
-    };
-
-    function addControllerEvents() {
-        Object.keys(controllerEvents).forEach(eventName => {
-            const callback = controllerEvents[eventName];
-            controller.on(eventName, callback);
-        });
-    }
-
-    function removeControllerEvents() {
-        Object.keys(controllerEvents).forEach(eventName => {
-            const callback = controllerEvents[eventName];
-            controller.off(eventName, callback);
-        });
-    }
-
-    useEffect(() => {
-        widgetActions.setTitle(i18n._('key-Workspace/GcodeInspect-Inspect G-code'));
-        addControllerEvents();
-        return () => {
-            removeControllerEvents();
+            setState(prev => (
+                prev.workflowState !== workflowState
+                    ? { ...prev, workflowState }
+                    : prev
+            ));
         };
-    }, []);
+
+        controller.on('connection:close', handleConnectionClose);
+        controller.on('workflow:state', handleWorkflowState);
+
+        return () => {
+            controller.off('connection:close', handleConnectionClose);
+            controller.off('workflow:state', handleWorkflowState);
+        };
+    }, [widgetActions]);
 
     useEffect(() => {
         if (workflowStatus === 'running') {
@@ -146,12 +137,11 @@ function GCode({ widgetActions }) {
         } else {
             widgetActions.setDisplay(true);
         }
-    }, [workflowStatus, isConnected]);
-
+    }, [workflowStatus, isConnected, widgetActions]);
     useEffect(() => {
-        if (boundingBox === null) {
-            setState({
-                ...state,
+        if (!boundingBox) {
+            setState(prev => ({
+                ...prev,
                 bbox: {
                     min: {
                         x: 0,
@@ -172,7 +162,7 @@ function GCode({ widgetActions }) {
                         b: 0
                     }
                 }
-            });
+            }));
         } else {
             const bbox = boundingBox;
             const dX = bbox.max.x - bbox.min.x;
@@ -180,8 +170,8 @@ function GCode({ widgetActions }) {
             const dZ = bbox.max.z - bbox.min.z;
             const dB = bbox.max.b - bbox.min.b;
 
-            setState({
-                ...state,
+            setState(prev => ({
+                ...prev,
                 bbox: {
                     min: {
                         x: bbox.min.x,
@@ -202,7 +192,7 @@ function GCode({ widgetActions }) {
                         b: dB
                     }
                 }
-            });
+            }));
         }
     }, [boundingBox]);
 

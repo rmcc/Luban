@@ -83,20 +83,22 @@ const LaserToolControl: React.FC<LaserToolControlProps> = (props) => {
         setLocalLaserPower(value);
     }, [isPrinting, laserPowerOpen]);
 
+    // Sync laser power from Redux to enforce 1% initial power on connect
     useEffect(() => {
-        if (isConnected) {
-            if (toolHead === LEVEL_TWO_POWER_LASER_FOR_SM2) {
-                setLocalLaserPower(1);
-            }
+        if (isConnected && toolHead === LEVEL_TWO_POWER_LASER_FOR_SM2 && !isPrinting()) {
+            setLocalLaserPower(1);
+            return;
         }
-    }, [isConnected, toolHead]);
 
-    useEffect(() => {
         if (!isNil(laserPower)) {
             setLocalLaserPower(laserPower);
         }
+    }, [isConnected, toolHead, laserPower, isPrinting]);
+
+    // Sync laser on/off switch state independently
+    useEffect(() => {
         setLaserPowerOpen(headStatus);
-    }, [laserPower, headStatus]);
+    }, [headStatus]);
 
     const onClickTurnOnCrosshair = useCallback(() => {
         controller

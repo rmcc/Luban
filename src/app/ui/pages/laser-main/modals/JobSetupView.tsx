@@ -135,10 +135,6 @@ const JobSetupView = React.forwardRef<JobSetupViewHandle, {}>((_, ref) => {
         });
     }, [updateSelectedOrigin]);
 
-    useEffect(() => {
-        updateSelectedOrigin(origin);
-    }, [updateSelectedOrigin, origin]);
-
     const originReferenceOptions = useMemo(() => {
         return getOriginReferenceOptions(workpiece.shape);
     }, [workpiece.shape]);
@@ -149,15 +145,20 @@ const JobSetupView = React.forwardRef<JobSetupViewHandle, {}>((_, ref) => {
 
     // In case default reference is not an option, select an available one as reference
     useEffect(() => {
-        const targetOption = originReferenceOptions.find(option => option.value === selectedOrigin.reference);
-        if (!targetOption && originReferenceOptions.length > 0) {
+        const isValidReference = originReferenceOptions.some(
+            option => option.value === origin.reference
+        );
+
+        if (isValidReference || originReferenceOptions.length === 0) {
+            updateSelectedOrigin(origin);
+        } else {
             const firstOption = originReferenceOptions[0];
-            setOriginReference(firstOption.mode.value as OriginReference);
+            updateSelectedOrigin({
+                ...origin,
+                reference: firstOption.mode.value as OriginReference,
+            });
         }
-    }, [
-        setOriginReference,
-        originReferenceOptions, selectedOrigin.reference,
-    ]);
+    }, [updateSelectedOrigin, origin, originReferenceOptions]);
 
     /**
      * Run Boundary Mode

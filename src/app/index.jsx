@@ -5,7 +5,7 @@ import i18next from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import i18nHttpApi from 'i18next-http-backend';
 import React from 'react';
-import ReactDOM from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import { initReactI18next } from 'react-i18next';
 import { Provider } from 'react-redux';
 
@@ -111,7 +111,7 @@ series([
     const container = document.createElement('div');
     document.body.appendChild(container);
 
-    ReactDOM.render(
+    createRoot(container).render(
         <ConfigProvider
             autoInsertSpaceInButton={false}
             getPopupContainer={(triggerNode) => (triggerNode ? triggerNode.parentElement : document.body)}
@@ -119,7 +119,6 @@ series([
             <Provider store={reduxStore}>
                 <App />
             </Provider>
-        </ConfigProvider>,
-        container
+        </ConfigProvider>
     );
 });

@@ -206,32 +206,32 @@ const MachineSettings: React.FC = () => {
     const actions = {
         // Machine Model
         onChangeMachineSeries: (option) => {
-            setState({
-                ...state,
+            setState(prev => ({
+                ...prev,
                 series: option.value,
                 // size for display, and on save/cancel it is also used for work volume construct
                 size: option.machine.metadata.size,
-            });
+            }));
         },
         // Enclosure
         onChangeEnclosureState: (option) => {
-            setState({
-                ...state,
+            setState(prev => ({
+                ...prev,
                 enclosureDoorDetection: option.value
-            });
+            }));
         },
         // Extension z-axis module select
         onChangeZAxisModuleState: (option) => {
-            setState({
-                ...state,
+            setState(prev => ({
+                ...prev,
                 zAxisModule: option.value
-            });
+            }));
         },
         onChangeConnectionTimeoutState: (option) => {
-            setState({
-                ...state,
+            setState(prev => ({
+                ...prev,
                 connectionTimeout: option.value
-            });
+            }));
         },
         handleToolheadChange: (option, type) => {
             switch (type) {
@@ -266,32 +266,23 @@ const MachineSettings: React.FC = () => {
         }
     }, [machine]);
 
+    // Fetch current hardware module states once on mount
     useEffect(() => {
-        setState({
-            series: series,
-            connectionTimeout: connectionTimeout,
-            size: size,
-            enclosureDoorDetection: enclosureDoorDetection,
-            zAxisModule: zAxisModule,
-            modules,
-        });
-    }, [series, size, enclosureDoorDetection, zAxisModule, connectionTimeout, modules]);
-
-    useEffect(() => {
-        setState({
-            series: series,
-            connectionTimeout: connectionTimeout,
-            size: size,
-            enclosureDoorDetection: enclosureDoorDetection,
-            zAxisModule: zAxisModule,
-            modules,
-        });
         dispatch(machineActions.getEnclosureState());
         dispatch(machineActions.getZAxisModuleState());
-    }, [
-        dispatch,
-        series, connectionTimeout, size, enclosureDoorDetection, zAxisModule, modules,
-    ]);
+    }, [dispatch]);
+
+    // Sync local form state when Redux machine settings update
+    useEffect(() => {
+        setState({
+            series: series,
+            connectionTimeout: connectionTimeout,
+            size: size,
+            enclosureDoorDetection: enclosureDoorDetection,
+            zAxisModule: zAxisModule,
+            modules,
+        });
+    }, [series, connectionTimeout, size, enclosureDoorDetection, zAxisModule, modules]);
 
     useEffect(() => {
         setTmpIsMultiDualExtrusion(isMultiDualExtrusion);
@@ -456,7 +447,7 @@ const MachineSettings: React.FC = () => {
                                 <Checkbox.Group
                                     options={machineModuleOptions}
                                     onChange={onCheckMachineModule}
-                                    defaultValue={state.modules}
+                                    value={state.modules}
                                 />
                             </div>
                         </div>

@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import React, { PureComponent } from 'react';
-import ReactDOM from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import i18n from '../../../lib/i18n';
 import { Button } from '../Buttons';
 import SvgIcon from '../SvgIcon';
@@ -10,6 +10,7 @@ import styles from './styles.styl';
 export class ModalSmallHOC extends PureComponent {
     static propTypes = {
         ...Modal.propTypes,
+        removeContainer: PropTypes.func.isRequired,
         container: PropTypes.object,
         showCloseButton: PropTypes.bool,
         img: PropTypes.string,
@@ -24,36 +25,33 @@ export class ModalSmallHOC extends PureComponent {
         ...Modal.defaultProps
     };
 
+    removeContainer = () => {
+        return this.props.removeContainer();
+    };
+
     state = {
         show: true
     };
 
-    handleClose = () => {
+    handleClose = async () => {
         this.setState({ show: false });
-        setTimeout(() => {
-            this.removeContainer();
+
+        setTimeout(async () => {
+            await this.props.removeContainer();
             this.props.onClose && this.props.onClose();
             this.props.onCancel && this.props.onCancel();
         });
     };
 
-    handleConfirm = () => {
+    handleConfirm = async () => {
         this.setState({ show: false });
-        setTimeout(() => {
-            this.removeContainer();
+
+        setTimeout(async () => {
+            await this.props.removeContainer();
             this.props.onClose && this.props.onClose();
             this.props.onConfirm && this.props.onConfirm();
         });
     };
-
-    removeContainer() {
-        const { container } = this.props;
-
-        if (container) {
-            ReactDOM.unmountComponentAtNode(container);
-            container.remove();
-        }
-    }
 
     render() {
         const { onCancel, onConfirm, showCloseButton = true, ...rest } = this.props;
@@ -132,14 +130,20 @@ export default (options) => {
     const container = document.createElement('div');
     document.body.appendChild(container);
 
+    const root = createRoot(container);
+
     const props = {
         ...options,
         // onClose: () => {
         //     resolve();
         // },
-        container: container
+        container: container,
+        removeContainer: async () => {
+            await root.unmount();
+            container.remove();
+        }
     };
-    ReactDOM.render(<ModalSmallHOC ref={ref} {...props} />, container);
+    root.render(<ModalSmallHOC ref={ref} {...props} />);
 
     return {
         ref: ref

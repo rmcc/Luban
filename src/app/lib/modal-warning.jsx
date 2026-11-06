@@ -2,13 +2,14 @@
 // import pick from 'lodash/pick';
 import React, { PureComponent } from 'react';
 import PropTypes from 'prop-types';
-import ReactDOM from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import i18n from './i18n';
 import Modal from '../ui/components/Modal';
 
 class WarningModalHOC extends PureComponent {
     static propTypes = {
         ...Modal.propTypes,
+        removeContainer: PropTypes.func.isRequired,
         container: PropTypes.object,
         title: PropTypes.node,
         body: PropTypes.node,
@@ -28,26 +29,20 @@ class WarningModalHOC extends PureComponent {
 
     handleClose = () => {
         this.setState({ show: false });
-        setTimeout(() => {
-            this.removeContainer();
+        setTimeout(async () => {
+            await this.props.removeContainer();
             this.props.onClose();
         });
     };
 
     handleConfirm = () => {
         this.setState({ show: false });
-        setTimeout(() => {
-            this.removeContainer();
+        setTimeout(async () => {
+            await this.props.removeContainer();
             this.props.onClose();
         });
         this.props.insideHideModal();
     };
-
-    removeContainer() {
-        const { container } = this.props;
-        ReactDOM.unmountComponentAtNode(container);
-        container.remove();
-    }
 
     render() {
         const { title, bodyTitle, body, footer, size, iconSrc, ...rest } = this.props;
@@ -98,13 +93,19 @@ export default (options) => new Promise((resolve) => {
     const container = document.createElement('div');
     document.body.appendChild(container);
 
+    const root = createRoot(container);
+
     const props = {
         ...options,
         onClose: () => {
             resolve();
         },
-        container: container
+        container: container,
+        removeContainer: async () => {
+            await root.unmount();
+            container.remove();
+        }
     };
 
-    ReactDOM.render(<WarningModalHOC {...props} />, container);
+    root.render(<WarningModalHOC {...props} />);
 });

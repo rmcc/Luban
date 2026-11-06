@@ -3,7 +3,7 @@ import classNames from 'classnames';
 import React from 'react';
 import { useDispatch } from 'react-redux';
 import PropTypes from 'prop-types';
-import Sortable from 'react-sortablejs';
+import { ReactSortable } from 'react-sortablejs';
 
 import { actions as widgetActions } from '../../flux/widget';
 
@@ -27,29 +27,51 @@ const WidgetList: React.FC<WidgetListProps> = (props) => {
         updateTabContainer: (value) => dispatch(widgetActions.updateTabContainer(tab, container, value))
     };
 
+    const childrenMap = new Map<string, React.ReactNode>();
+
+    const listItems = React.Children.map(children, (child) => {
+        if (!React.isValidElement(child)) return null;
+        const id = String(child.key || child.props['data-widget-id'] || Math.random().toString());
+        childrenMap.set(id, child);
+        return id;
+    }).filter(Boolean) as unknown as any[];
+
     return (
-        <Sortable
+        <ReactSortable
             className={classNames(className, styles.widgets)}
-            options={{
-                animation: 150,
-                delay: 0, // Touch and hold delay
-                group: {
-                    name: 'primary',
-                    pull: true,
-                    put: ['secondary']
-                },
-                handle: '.sortable-handle', // Drag handle selector within list items
-                filter: '.sortable-filter', // Selectors that do not lead to dragging
-                chosenClass: 'sortable-chosen', // Class name for the chosen item
-                ghostClass: 'sortable-ghost', // Class name for the drop placeholder
-                dataIdAttr: 'data-widget-id',
-                onStart: onDragStart,
-                onEnd: onDragEnd,
+            list={listItems}
+            setList={(newIds) => {
+                const originalIds = listItems.join(',');
+                const incomingIds = newIds.map(id => (typeof id === 'object' ? id.id : id)).join(',');
+
+                if (originalIds !== incomingIds) {
+                    const sortedNodes = newIds
+                        .map(id => childrenMap.get(String(typeof id === 'object' ? id.id : id)))
+                        .filter(Boolean);
+                    actions.updateTabContainer(sortedNodes);
+                }
             }}
-            onChange={actions.updateTabContainer}
+            animation={150}
+            delay={0} // Touch and hold delay
+            group={{
+                name: 'primary',
+                pull: true,
+                put: ['secondary']
+            }}
+            handle=".sortable-handle" // Drag handle selector within list items
+            filter=".sortable-filter" // Selectors that do not lead to dragging
+            chosenClass="sortable-chosen" // Class name for the chosen item
+            ghostClass="sortable-ghost" // Class name for the drop placeholder
+            dataIdAttr="data-widget-id"
+            onStart={onDragStart}
+            onEnd={onDragEnd}
         >
-            {children}
-        </Sortable>
+            {listItems.map(id => (
+                <React.Fragment key={String(typeof id === 'object' ? id.id : id)}>
+                    {childrenMap.get(String(typeof id === 'object' ? id.id : id))}
+                </React.Fragment>
+            ))}
+        </ReactSortable>
     );
 };
 
@@ -64,6 +86,5 @@ WidgetList.propTypes = {
     onDragStart: PropTypes.func.isRequired,
     onDragEnd: PropTypes.func.isRequired
 };
-
 
 export default WidgetList;

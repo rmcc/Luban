@@ -1,11 +1,12 @@
 import React, { PureComponent } from 'react';
 import PropTypes from 'prop-types';
-import ReactDOM from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import Confirm from '../ui/components/Confirm';
 import i18n from './i18n';
 
 class ConfirmHOC extends PureComponent {
     static propTypes = {
+        removeContainer: PropTypes.func.isRequired,
         container: PropTypes.object,
         onConfirm: PropTypes.func,
         onCancel: PropTypes.func,
@@ -13,22 +14,16 @@ class ConfirmHOC extends PureComponent {
         btnCancel: Confirm.propTypes.btnCancel
     };
 
-    removeContainer() {
-        const { container } = this.props;
-        ReactDOM.unmountComponentAtNode(container);
-        container.remove();
-    }
-
     handleConfirm() {
-        setTimeout(() => {
-            this.removeContainer();
+        setTimeout(async () => {
+            await this.props.removeContainer();
             this.props.onConfirm();
         });
     }
 
     handleCancel() {
-        setTimeout(() => {
-            this.removeContainer();
+        setTimeout(async () => {
+            await this.props.removeContainer();
             this.props.onCancel();
         });
     }
@@ -56,6 +51,8 @@ export default (options) => new Promise((resolve) => {
     const container = document.createElement('div');
     document.body.appendChild(container);
 
+    const root = createRoot(container);
+
     const props = {
         ...options,
         onConfirm: () => {
@@ -64,8 +61,12 @@ export default (options) => new Promise((resolve) => {
         onCancel: () => {
             resolve(false);
         },
-        container: container
+        container: container,
+        removeContainer: async () => {
+            await root.unmount();
+            container.remove();
+        }
     };
 
-    ReactDOM.render(<ConfirmHOC {...props} />, container);
+    root.render(<ConfirmHOC {...props} />);
 });

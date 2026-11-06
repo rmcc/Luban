@@ -10,7 +10,27 @@ import MainToolbarAbPosition from './Icons/MainToolbarAbPosition';
 import styles from './styles.styl';
 
 // Merge them
-const Icons = { ...ReactIcons, MainToolbarAbPosition };
+const RawIcons = { ...ReactIcons, MainToolbarAbPosition };
+
+// Strip the deprecated react 17 syntax from snapmaker-react-icon
+// to clean up deprecation warnings
+const Icons = Object.keys(RawIcons).reduce((acc, key) => {
+    const Component = RawIcons[key];
+    if (typeof Component === 'function' && Component.defaultProps) {
+        const defaultProps = { ...Component.defaultProps };
+        try {
+            delete Component.defaultProps;
+        } catch (e) {
+            // ignore read-only error
+        }
+        acc[key] = ({ children: _ignoredChildren, ...props }) => (
+            <Component {...defaultProps} {...props} />
+        );
+        return acc;
+    }
+    acc[key] = Component;
+    return acc;
+}, {});
 
 class SvgIcon extends PureComponent {
     static propTypes = {
