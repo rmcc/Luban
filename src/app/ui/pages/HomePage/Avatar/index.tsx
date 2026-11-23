@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Dropdown, Menu, Modal } from 'antd';
+import { Dropdown, Modal } from 'antd';
 import api from '../../../../api';
 import { machineStore } from '../../../../store/local-storage';
 import styles from './styles.styl';
@@ -95,19 +95,22 @@ const Avatar: React.FC = () => {
         }
     }, []);
 
-    const menu = (
-        <Menu>
-            <Menu.Item key="profile">
-                <div className={styles.userInfoName}>{userInfo?.nickname}</div>
-            </Menu.Item>
-            <Menu.Item key="com" onClick={handleMain}>
-                Snapmaker Website
-            </Menu.Item>
-            <Menu.Item key="logout" onClick={handleLogout}>
-                Logout
-            </Menu.Item>
-        </Menu>
-    );
+    const menuItems = [
+        {
+            key: 'profile',
+            label: <div className={styles.userInfoName}>{userInfo?.nickname}</div>,
+        },
+        {
+            key: 'com',
+            label: 'Snapmaker Website',
+            onClick: handleMain,
+        },
+        {
+            key: 'logout',
+            label: 'Logout',
+            onClick: handleLogout,
+        },
+    ];
 
     const Content = ({ tips, online, src }) => {
         if (tips) {
@@ -129,7 +132,7 @@ const Avatar: React.FC = () => {
         <div id="avatar-box" className={styles.avatarBox}>
             {
                 userInfo?.id ? (
-                    <Dropdown overlay={menu} trigger={['click', 'hover']}>
+                    <Dropdown menu={{ items: menuItems }} trigger={['click', 'hover']}>
                         <div className={styles.userInfo}>
                             <div className={styles.imgBox}>
                                 <img src={userInfo?.icon} alt="avatar" />

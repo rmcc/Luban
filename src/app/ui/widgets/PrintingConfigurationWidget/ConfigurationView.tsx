@@ -1,4 +1,4 @@
-import { Menu, Spin } from 'antd';
+import { Spin } from 'antd';
 import classNames from 'classnames';
 import { isNil, uniqWith } from 'lodash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -23,6 +23,7 @@ import { printingStore } from '../../../store/local-storage';
 import Anchor from '../../components/Anchor';
 import { Button } from '../../components/Buttons';
 import Dropdown from '../../components/Dropdown';
+import Menu from '../../components/Menu';
 import Select from '../../components/Select';
 import SvgIcon from '../../components/SvgIcon';
 import Tooltip from '../../components/Tooltip';

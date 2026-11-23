@@ -1,4 +1,4 @@
-import { Menu, Tooltip } from 'antd';
+import { Tooltip } from 'antd';
 import classNames from 'classnames';
 import { cloneDeep, findIndex, isUndefined, orderBy, uniqWith } from 'lodash';
 import PropTypes from 'prop-types';
@@ -16,6 +16,7 @@ import modal from '../../../lib/modal';
 import Anchor from '../../components/Anchor';
 import { Button } from '../../components/Buttons';
 import Dropdown from '../../components/Dropdown';
+import Menu from '../../components/Menu';
 import Modal from '../../components/Modal';
 import Notifications from '../../components/Notifications';
 

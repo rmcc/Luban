@@ -25,7 +25,7 @@ import styles from './styles.styl';
 // }
 
 const TipTrigger = (props) => {
-    const { maxWidth = 'middle', placement = 'left', title = '', content, isIcon = false, children, ...rest } = props;
+    const { maxWidth = 'middle', placement = 'left', title = '', content, isIcon = false, visible, open, onVisibleChange, onOpenChange, children, ...rest } = props;
     let placementValue = 'left';
     if (isIcon) {
         placementValue = 'bottom';
@@ -45,6 +45,8 @@ const TipTrigger = (props) => {
             title={title}
             arrowPointAtCenter
             {...rest}
+            open={open ?? visible}
+            onOpenChange={onOpenChange ?? onVisibleChange}
         >
             {children}
         </Popover>
@@ -59,7 +61,11 @@ TipTrigger.propTypes = {
     style: PropTypes.object,
     content: PropTypes.oneOfType([PropTypes.string, PropTypes.node]),
     isIcon: PropTypes.bool,
-    maxWidth: PropTypes.string
+    maxWidth: PropTypes.string,
+    visible: PropTypes.bool,
+    open: PropTypes.bool,
+    onVisibleChange: PropTypes.func,
+    onOpenChange: PropTypes.func
 };
 
 export default TipTrigger;

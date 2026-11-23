@@ -1,5 +1,5 @@
 import { CaretRightOutlined } from '@ant-design/icons';
-import { Menu, message, Spin, Tooltip } from 'antd';
+import { message, Spin, Tooltip } from 'antd';
 import classNames from 'classnames';
 import { cloneDeep, filter, find, findIndex, includes, orderBy } from 'lodash';
 import PropTypes from 'prop-types';
@@ -22,6 +22,7 @@ import { machineStore } from '../../../store/local-storage';
 import Anchor from '../../components/Anchor';
 import { Button } from '../../components/Buttons';
 import Dropdown from '../../components/Dropdown';
+import Menu from '../../components/Menu';
 import SvgIcon from '../../components/SvgIcon';
 import PrintingManager from '../../views/PrintingManager';
 import { materialCategoryRank, useGetDefinitions } from '../../views/ProfileManager';

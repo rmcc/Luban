@@ -31,7 +31,7 @@
     max-width: 270px !important // Pinches the floating column width back to normal bounds which were hardwired in old antd and assumed by Luban in large tooltips
 
     :global(.ant-tooltip-content)
-        position: static !important
+        position: relative !important
         display: block !important
         transform: none !important
 
@@ -67,6 +67,14 @@
     word-wrap: break-word !important
     padding: 12px 16px !important // Restores padding margins around descriptions
     color: #1f1f1f !important // Explicit dark text color visibility
+
+:global(.ant-dropdown)
+    border-radius: 4px; // match your existing menu border-radius
+    overflow: hidden;
+
+:global(.ant-dropdown-menu)
+    overflow: hidden;
+    background-clip: padding-box;
 
 body {
     margin: 0;

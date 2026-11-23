@@ -2438,10 +2438,13 @@ export const actions = {
         return async (dispatch, getState) => {
             const activeMachine: Machine = getState().machine.activeMachine;
             const workpiece: Workpiece = getState()[headType].workpiece;
+            const { initFlag } = getState()[headType];
             const origin: Origin = getState()[headType].origin;
 
-            // origin type
-            let originType = origin.type;
+            // origin type & reference (read from machineStore if editor hasn't initialized yet)
+            let originType = initFlag
+                ? origin.type
+                : machineStore.get(`${headType}.origin.type`, headType === HEAD_LASER ? OriginType.Object : OriginType.Workpiece);
 
             const originTypeOptions = getOriginTypeOptions(workpiece.shape);
             if (!originTypeOptions.find(option => option.value === originType)) {
@@ -2449,7 +2452,9 @@ export const actions = {
             }
 
             // origin reference
-            let originReference = origin.reference;
+            let originReference = initFlag
+                ? origin.reference
+                : machineStore.get('origin.reference', ObjectReference.Center);
             const originReferenceOptions = getOriginReferenceOptions(workpiece.shape, originType);
             if (!originReferenceOptions.find(option => option.value === originReference)) {
                 originReference = originReferenceOptions[0].mode.value as OriginReference;

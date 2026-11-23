@@ -49,7 +49,7 @@ class SocketController {
                 const { event: eventName, args } = messageEvent.data;
                 const callbacks = this.callbacks[eventName];
                 if (callbacks) {
-                    for (const callback1 of callbacks) {
+                    for (const callback1 of [...callbacks]) {
                         callback1(...args);
                     }
                 }
@@ -122,6 +122,16 @@ class SocketController {
         const callbacks = this.callbacks[eventName];
         if (callbacks) {
             callbacks.push(callback);
+        }
+    }
+
+    off(eventName, callback) {
+        const callbacks = this.callbacks[eventName];
+        if (callbacks) {
+            const index = callbacks.indexOf(callback);
+            if (index > -1) {
+                callbacks.splice(index, 1);
+            }
         }
     }
 

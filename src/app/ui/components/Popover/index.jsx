@@ -4,7 +4,7 @@ import { Popover as AntdPopover } from 'antd';
 import styles from './style.styl';
 
 const Popover = React.memo((props) => {
-    const { content, trigger = 'click', title = '', className, ...rest } = props;
+    const { content, trigger = 'click', title = '', className, visible, open, onVisibleChange, onOpenChange, ...rest } = props;
     return (
         <AntdPopover
             content={content}
@@ -12,6 +12,8 @@ const Popover = React.memo((props) => {
             title={title}
             overlayClassName={styles[className]}
             {...rest}
+            open={open ?? visible}
+            onOpenChange={onOpenChange ?? onVisibleChange}
         >
             {props.children}
         </AntdPopover>
@@ -33,6 +35,10 @@ Popover.propTypes = {
         PropTypes.string,
         PropTypes.node
     ]),
-    className: PropTypes.string
+    className: PropTypes.string,
+    visible: PropTypes.bool,
+    open: PropTypes.bool,
+    onVisibleChange: PropTypes.func,
+    onOpenChange: PropTypes.func
 };
 export default Popover;

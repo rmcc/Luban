@@ -466,6 +466,7 @@ class SstpHttpChannel extends Channel implements
             const api = `${this.host}/api/v1/upload`;
             request
                 .post(api)
+                .set('Connection', 'close')
                 .timeout(300000)
                 .field('token', this.token)
                 .attach('file', filePath, { filename: targetFilename })

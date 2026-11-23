@@ -155,6 +155,7 @@ class SocketServer extends EventEmitter {
             }
         };
 
+        this.sockets.push(mockSocket);
         return mockSocket;
     }
 }
