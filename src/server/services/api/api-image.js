@@ -2,7 +2,6 @@ import path from 'path';
 import fs from 'fs';
 import mv from 'mv';
 import { Jimp } from 'jimp';
-import jpegAutoRotate from 'jpeg-autorotate';
 import logger from '../../lib/logger';
 import SVGParser from '../../../shared/lib/SVGParser';
 import {
@@ -66,32 +65,15 @@ export const set = async (req, res) => {
 
         if (files) {
             // jpg image may have EXIF data, parse it
-            // https://blog.csdn.net/weixin_40243894/article/details/107049225
-            // TODO: png image also can contain EXIF data, but we does not have a test file
-            // https://stackoverflow.com/questions/9542359/does-png-contain-exif-data-like-jpg
             if (/jpe?g$/.test(extname)) {
-                // according to EXIF data, rotate image to a correct orientation
-                try {
-                    const { buffer: imageBuffer } = await jpegAutoRotate.rotate(
-                        originalPath
-                    );
-                    await fs.writeFile(tempPath, imageBuffer, (err) => {
-                        if (err) {
-                            throw new Error(err);
-                        }
-                    });
-                } catch (e) {
-                    await moveFile(originalPath, tempPath);
-                }
+                // Jimp 1.x automatically rotates pixels based on EXIF and strips the old EXIF tag
+                const image = await Jimp.read(originalPath);
+                await image.write(tempPath);
             } else {
                 await moveFile(originalPath, tempPath);
             }
         } else {
-            await fs.copyFile(originalPath, tempPath, (err) => {
-                if (err) {
-                    throw new Error(err);
-                }
-            });
+            await fs.copyFile(originalPath, tempPath);
         }
         if (extname === '.svg') {
             const svgParser = new SVGParser();

@@ -684,7 +684,7 @@ export const actions = {
         if (isCategorySelected) {
             const duplicated = toolDefinitions.find(d => d.category === newName);
             if (duplicated) {
-                return Promise.reject(i18n._('Failed to rename. "{{name}}" already exists.', { newName }));
+                return Promise.reject(i18n._('Failed to rename. "{{name}}" already exists.', { name: newName }));
             }
             definitionsWithSameCategory = toolDefinitions.filter(d => d.category === oldName);
             for (const definition of definitionsWithSameCategory) {
@@ -700,7 +700,7 @@ export const actions = {
             definitionsWithSameCategory = toolDefinitions.filter(d => d.category === activeDefinition.category);
             const duplicatedToolList = definitionsWithSameCategory.find(d => d.name === newName);
             if (duplicatedToolList) {
-                return Promise.reject(i18n._('Failed to rename. "{{name}}" already exists.', { newName }));
+                return Promise.reject(i18n._('Failed to rename. "{{name}}" already exists.', { name: newName }));
             }
             activeDefinition.name = newName;
 

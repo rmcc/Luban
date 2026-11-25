@@ -12,34 +12,17 @@ const t = (...args) => {
     return text;
 };
 
-function processKey(value, options) {
-    const { context = undefined, count = undefined } = { ...options };
-    const containsContext = (context !== undefined) && (context !== null);
-    const containsPlural = (typeof count === 'number');
-
-    if (containsContext) {
-        value = value + i18next.options.contextSeparator + options.context;
-    }
-    if (containsPlural) {
-        value = `${value}${i18next.options.pluralSeparator}plural`;
-    }
-
-    return value;
-}
-
 interface TranslateOptions {
     lng?: string;
     defaultValue?: string;
 }
 
 const _ = (value: string = '', options: TranslateOptions = {}): string => {
-    const key = processKey(value, options);
-
     options.defaultValue = value;
 
-    let text = i18next.t(key, options);
+    let text = i18next.t(value, options);
     if (typeof text !== 'string' || text.length === 0) {
-        text = i18next.t(key, { ...options, lng: 'en' });
+        text = i18next.t(value, { ...options, lng: 'en' });
     }
 
     return text;

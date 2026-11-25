@@ -55,7 +55,6 @@ interface VisualizerProps {
     // objects and models
     modelGroup: ModelGroup;
     toolPathGroup: ToolPathGroup;
-    printableArea: PrintablePlate;
 
     // a `Group` contains background objects
     backgroundGroup: Group;
@@ -72,7 +71,6 @@ interface VisualizerProps {
 
     updateShowSVGShapeLibrary: (isShow: boolean) => void
 
-    isOnABPosition: boolean
     updateIsOnABPosition: (isOnABPosition: boolean) => void
     updateABpositionBackground: (APosition: any, BPosition: any) => void
 }
@@ -81,7 +79,6 @@ interface VisualizerProps {
 class Visualizer extends React.Component<VisualizerProps> {
     public static propTypes = {
         ...withRouter.propTypes,
-        series: PropTypes.string.isRequired,
         pathname: PropTypes.string,
         page: PropTypes.string.isRequired,
         stage: PropTypes.number.isRequired,

@@ -8,7 +8,6 @@ declare interface WidgetActions {
 }
 
 export declare interface ConnectionProps {
-    widgetId: string;
     widgetActions: WidgetActions;
 }
 

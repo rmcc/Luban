@@ -106,7 +106,7 @@ export default {
         // default namespace used if not passed to translation function
         defaultNS: 'resource',
 
-        whitelist: [
+        supportedLngs: [
             'en', // English (default)
             'cs', // Czech
             'de', // German
