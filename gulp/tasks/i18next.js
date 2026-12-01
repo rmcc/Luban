@@ -1,7 +1,6 @@
 import fs from 'fs';
 import path from 'path';
 
-import includes from 'lodash/includes';
 import typescript from 'typescript';
 
 import gulp from 'gulp';
@@ -96,7 +95,7 @@ function customTransform(file, enc, done) {
             node.label && parser.set(node.label);
 
             // add description
-            if (includes(keysNeedDescription, name)) {
+            if (keysNeedDescription.includes(name)) {
                 node.description && parser.set(node.description);
             }
 

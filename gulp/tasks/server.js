@@ -1,5 +1,7 @@
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
 import gulp from 'gulp';
-import nodemon from 'gulp-nodemon';
+import nodemon from 'nodemon';
 import log from 'fancy-log';
 import PluginError from 'plugin-error';
 import webpack from 'webpack';
@@ -10,7 +12,7 @@ import webpack from 'webpack';
 export function serverCopyDevelopment() {
     const files = ['src/server/{i18n,views}/**/*'];
     return gulp
-        .src(files, { base: 'src/server' })
+        .src(files, { base: 'src/server', encoding: false })
         .pipe(gulp.dest('output/src/server'));
 }
 
@@ -29,6 +31,7 @@ export function serverBuildDevelopment(cb) {
 //
 export function serverStartDevelopment(cb) {
     const args = (process.env.ARGS && process.env.ARGS.split(' ')) || [];
+    let started = false;
 
     nodemon({
         restartable: 'rs',
@@ -56,17 +59,23 @@ export function serverStartDevelopment(cb) {
             NODE_ENV: 'development',
         },
         ext: 'js json ts',
-        // tasks: ['serverBuildDevelopment'],
-        tasks: [],
-        done: cb,
         stdout: false,
     })
+        .on('start', () => {
+            if (!started) {
+                started = true;
+                cb();
+            }
+        })
         .once('quit', (code) => {
             log('nodedmon has quit with code', code);
             process.exit();
         })
         .on('restart', (files) => {
             log('App restarted due to: ', files);
+        })
+        .on('log', ({ colour }) => {
+            log(colour);
         })
         .on('readable', function handleReadable() {
             this.stdout.pipe(process.stdout);
@@ -81,7 +90,7 @@ export function serverCopyProduction() {
     const files = ['src/server/{i18n,views}/**/*'];
 
     return gulp
-        .src(files, { base: 'src/server' })
+        .src(files, { base: 'src/server', encoding: false })
         .pipe(gulp.dest('dist/Luban/src/server'));
 }
 
