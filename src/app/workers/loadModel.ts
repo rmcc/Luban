@@ -40,22 +40,57 @@ const loadModel = (options: LoadModelOptions) => {
                     geometry.computeBoundingBox();
                     box3 = geometry.boundingBox;
                 }
+
                 const originalPosition = {
                     x: (box3.max.x + box3.min.x) / 2,
                     y: (box3.max.y + box3.min.y) / 2,
                     z: (box3.max.z + box3.min.z) / 2,
                 };
+
+                // Check if model is likely in inches (< 9 mm3). USe the same logic as OrcaSlicer, go by volume.
+                // But unlike OrcaSlicer, just resize. I can't be bothered to do a confirmation dialog for this
+                const size = new Vector3();
+                box3.getSize(size);
+                const shouldScale =
+                    size.x > 0 &&
+                    size.y > 0 &&
+                    size.z > 0 &&
+                    size.x * size.y * size.z < 9;
+
+                if (shouldScale) {
+                    originalPosition.x *= 25.4;
+                    originalPosition.y *= 25.4;
+                    originalPosition.z *= 25.4;
+                }
+
                 if (geometry instanceof Group) {
+                    if (shouldScale) {
+                        geometry.children.forEach(mesh => {
+                            mesh.geometry.scale(25.4, 25.4, 25.4);
+                            mesh.geometry.computeBoundingBox();
+                            mesh.geometry.computeBoundingSphere();
+                            mesh.position.multiplyScalar(25.4);
+                        });
+                        geometry.updateMatrixWorld(true);
+                        log.warn(`loadModel: model volume was too small, assumed original file scale is in inches and adjusted`);
+                    }
                     observer.next({
                         type: 'LOAD_GROUP_POSITIONS',
                         originalPosition
                     });
                 } else {
+                    if (shouldScale) {
+                        geometry.scale(25.4, 25.4, 25.4);
+                    }
                     geometry.translate(
                         -originalPosition.x,
                         -originalPosition.y,
                         -originalPosition.z
                     );
+                    // Recompute bounds after scale + translate so editor widgets align properly
+                    geometry.computeBoundingBox();
+                    geometry.computeBoundingSphere();
+
                     // Send positions back to caller
                     const positions = geometry.getAttribute('position').array;
                     const byteCountAttribute = geometry.getAttribute('byte_count');
